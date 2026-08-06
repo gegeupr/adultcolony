@@ -39,11 +39,14 @@ RUN npm install
 # Copy the rest of the application
 COPY . .
 
-# Build the app
-RUN npm install -g typescript rimraf cpy && npm run build
+# Build the app — tsc/rimraf/cpy are already devDependencies from the
+# `npm install` above, no need to also install them globally.
+RUN npm run build
 
-# Expose the application port
-EXPOSE 2025
+# Expose the application port (Railway/most PaaS override this via $PORT,
+# but keep it accurate for anyone running the image directly)
+EXPOSE 3000
 
-# Start the app in production mode
-CMD ["npm", "run", "start:prod"]
+# The image already built the app above — "start:prod" would rebuild on every
+# container start, doubling boot time for no reason. Just run the built output.
+CMD ["npm", "run", "start"]

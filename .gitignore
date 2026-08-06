@@ -6,5 +6,8 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Local tooling state (not project source)
+.claude/
+
 # Each project (AdultColony-API-main/, web/) has its own .gitignore for its
 # own node_modules, build output, and env files.
