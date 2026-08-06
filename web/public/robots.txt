@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /age
+
+Sitemap: https://bateuma.online/sitemap.xml
