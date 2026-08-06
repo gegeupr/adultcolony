@@ -1,0 +1,10 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Each project (AdultColony-API-main/, web/) has its own .gitignore for its
+# own node_modules, build output, and env files.
