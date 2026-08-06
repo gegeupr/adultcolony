@@ -186,6 +186,90 @@ export async function searchAll(queryOrTerms: string | string[], opts: SearchOpt
   return { results: paged, pagination: { page, per_page: perPage, total, total_pages: totalPages } }
 }
 
+export interface ProgressiveSearchOptions extends SearchOptions {
+  // Called after each batch resolves with the filtered pool accumulated so
+  // far, so a caller can render results as they arrive instead of waiting
+  // for the entire ~200-request fan-out to finish.
+  onBatch?: (partial: VideoItem[]) => void
+}
+
+interface Job {
+  source: string
+  url: string
+  gayConfirmed?: boolean
+  bodyConfirmed?: boolean
+}
+
+function chunkJobs(arr: Job[], size: number): Job[][] {
+  const out: Job[][] = []
+  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size))
+  return out
+}
+
+export async function searchAllProgressive(queryOrTerms: string | string[], opts: ProgressiveSearchOptions = {}) {
+  const sources = opts.sources || ALL_SOURCES
+  const terms = Array.isArray(queryOrTerms) ? queryOrTerms : [queryOrTerms]
+  const page = opts.page || 1
+  const timeoutMs = opts.timeoutMs || 9000
+  const concurrency = opts.concurrency || 12
+
+  const extraJobs: Job[] = (opts.extraJobs || []).map((extra) => ({
+    source: extra.source,
+    url: `${API_BASE}${extra.path}`,
+    gayConfirmed: extra.gayConfirmed,
+    bodyConfirmed: extra.bodyConfirmed,
+  }))
+  const termJobs: Job[] = []
+  for (const s of sources) {
+    for (const t of terms) {
+      termJobs.push({ source: s, url: `${API_BASE}/${s}/search?query=${encodeURIComponent(t)}&page=${page}` })
+    }
+  }
+
+  // Curated category/tag jobs go first — same underlying data as free-text
+  // search, but already scoped by the site itself, so they resolve to real
+  // matches far more often (verified: they account for most of the final
+  // pool). Surfacing that batch the moment it's ready gets videos on screen
+  // in seconds instead of making the visitor wait for the whole fan-out —
+  // the free-text terms make up most of the ~200 requests but comparatively
+  // little of the yield — to finish before seeing anything.
+  const batches: Job[][] = [extraJobs, ...chunkJobs(termJobs, 40)].filter((b) => b.length > 0)
+
+  const seen = new Map<string, VideoItem>()
+
+  function currentFiltered(): VideoItem[] {
+    let items = Array.from(seen.values())
+    if (opts.filter) items = items.filter(opts.filter)
+    return items
+  }
+
+  for (const batch of batches) {
+    const responses = await mapWithConcurrency(batch, concurrency, async (job) => ({
+      job,
+      json: await fetchJsonWithTimeout(job.url, timeoutMs),
+    }))
+    for (const { job, json } of responses) {
+      if (!json) continue
+      const data = json.data || json.results || []
+      for (const raw of data) {
+        const mapped = mapItem(raw, job.source, job.gayConfirmed, job.bodyConfirmed)
+        if (!mapped.id) continue
+        const key = `${mapped.source}:${mapped.id}`
+        const existing = seen.get(key)
+        if (existing) {
+          if (mapped.confirmedGay) existing.confirmedGay = true
+          if (mapped.confirmedBody) existing.confirmedBody = true
+          continue
+        }
+        seen.set(key, mapped)
+      }
+    }
+    opts.onBatch?.(currentFiltered())
+  }
+
+  return { results: currentFiltered() }
+}
+
 export async function random(source?: string) {
   if (source) {
     const res = await fetch(`${API_BASE}/${source}/random`)
@@ -239,5 +323,5 @@ export async function getById(id: string, source?: string) {
   throw new Error('Video not found')
 }
 
-const api = { search, random, getById, searchAll }
+const api = { search, random, getById, searchAll, searchAllProgressive }
 export default api

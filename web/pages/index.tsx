@@ -123,32 +123,43 @@ function isGayVideo(item: VideoItem) {
 }
 
 export default function Home() {
+  // "loading" only covers the first batch (curated categories) — that's what
+  // blocks the initial view. "loadingMore" covers the remaining free-text
+  // search batches trickling in afterward in the background; the grid is
+  // already usable while that continues.
   const [loading, setLoading] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | undefined>(undefined)
-  // Full deduped + filtered pool from a single fetch. "Anterior"/"Próxima" just
-  // slice this array client-side — no network round trip, so paging is instant
-  // and the page count always matches what's actually on the grid.
+  // Full deduped + filtered pool, grown batch by batch. "Anterior"/"Próxima"
+  // just slice this array client-side — no network round trip, so paging is
+  // instant and the page count always matches what's actually on the grid.
   const [pool, setPool] = useState<VideoItem[]>([])
   const [uiPage, setUiPage] = useState(1)
 
   async function loadPool(terms: string[]) {
     setLoading(true)
+    setLoadingMore(true)
     setError(undefined)
+    let firstBatchArrived = false
     try {
-      const res = await api.searchAll(terms, {
-        page: 1,
-        perPage: 1000,
+      await api.searchAllProgressive(terms, {
         sources: HEALTHY_SOURCES,
         filter: isGayVideo,
         extraJobs: TAG_JOBS,
+        onBatch: (partial) => {
+          setPool(partial)
+          if (!firstBatchArrived) {
+            firstBatchArrived = true
+            setLoading(false)
+          }
+        },
       })
-      setPool(res.results || [])
-      setUiPage(1)
     } catch (err) {
       setError(String(err))
       setPool([])
     } finally {
       setLoading(false)
+      setLoadingMore(false)
     }
   }
 
@@ -177,6 +188,10 @@ export default function Home() {
 
         {!loading && pool.length === 0 && !error && (
           <p className="subtitle">Nenhum vídeo encontrado agora — tente novamente em alguns minutos.</p>
+        )}
+
+        {!loading && loadingMore && (
+          <p className="loading-more-label">Carregando mais vídeos em segundo plano…</p>
         )}
 
         <Pagination page={uiPage} totalPages={totalPages} disabled={loading} onChange={goToPage} />
