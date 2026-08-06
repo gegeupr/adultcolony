@@ -55,7 +55,6 @@ button,input,select{font:inherit}
 .promo-video-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .promo-badge{position:absolute;top:10px;left:10px;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
 .promo-video-title{padding:12px 14px;font-size:.95rem;line-height:1.3}
-.promo-model{justify-content:center;align-items:center;text-align:center;padding:20px;font-weight:600;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
 
 .live-models{margin-bottom:28px}
 .live-models-title{font-size:1.1rem;margin:0 0 12px;color:#fff}
