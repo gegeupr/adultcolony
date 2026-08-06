@@ -57,6 +57,10 @@ button,input,select{font:inherit}
 .cam-widget-section{display:flex;justify-content:center;margin:32px 0;padding:20px;background:var(--panel);border-radius:24px}
 
 .site-footer{margin-top:40px;padding:32px 24px;border-top:1px solid rgba(255,255,255,0.05)}
+.promo-videos-section{max-width:1320px;margin:0 auto 32px}
+.promo-videos-title{font-size:1.1rem;margin:0 0 12px;color:#fff}
+.promo-thumb-card{display:block}
+.promo-thumb-duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.75);color:#fff;font-size:.75rem;font-weight:600;padding:2px 7px;border-radius:6px}
 .live-models{max-width:1320px;margin:0 auto}
 .live-models-title{font-size:1.1rem;margin:0 0 12px;color:#fff}
 .live-models-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}

@@ -47,6 +47,9 @@ import { getHentaifox } from "../controllers/hentaifox/hentaifoxGet";
 import { searchHentaifox } from "../controllers/hentaifox/hentaifoxSearch";
 import { randomHentaifox } from "../controllers/hentaifox/hentaifoxRandom";
 
+import { listPromoVideos } from "../controllers/promo/promoVideosList";
+import { getPromoVideoDetails } from "../controllers/promo/promoVideoDetails";
+
 import { getMissav } from "../controllers/missav/missavGet";
 import { searchMissav } from "../controllers/missav/missavSearch";
 
@@ -1018,6 +1021,9 @@ import { searchMissav } from "../controllers/missav/missavSearch";
 
 function scrapeRoutes() {
   const router = Router();
+
+  router.get("/promo/videos", cors(), slow, limiter, listPromoVideos);
+  router.get("/promo/videos/details", cors(), slow, limiter, getPromoVideoDetails);
 
   router.get("/xhamster/get", cors(), slow, limiter, getXhamster);
   router.get("/xhamster/search", cors(), slow, limiter, searchXhamster);

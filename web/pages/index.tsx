@@ -5,6 +5,7 @@ import VideoCard from '../components/VideoCard'
 import FeaturedVideos from '../components/FeaturedVideos'
 import CamWidget from '../components/CamWidget'
 import LiveModels from '../components/LiveModels'
+import PromoVideos from '../components/PromoVideos'
 import Pagination from '../components/Pagination'
 
 // Short (<=3 word) queries hit far more results per source than one long AND-style phrase,
@@ -184,6 +185,7 @@ export default function Home() {
       </main>
 
       <footer className="site-footer">
+        <PromoVideos />
         <LiveModels />
       </footer>
     </div>
