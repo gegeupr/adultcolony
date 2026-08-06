@@ -186,7 +186,12 @@ export default function Home() {
 
         <ResultList items={pageItems} error={error} />
 
-        {!loading && pool.length === 0 && !error && (
+        {/* Only the *first* batch (curated categories) blocks "loading" — but on
+            a slow/high-latency connection that batch can itself come back with
+            zero results while later batches are still in flight. Wait for
+            loadingMore too, or this message flashes "not found" while the
+            page is still actively fetching more content in the background. */}
+        {!loading && !loadingMore && pool.length === 0 && !error && (
           <p className="subtitle">Nenhum vídeo encontrado agora — tente novamente em alguns minutos.</p>
         )}
 

@@ -210,7 +210,10 @@ export async function searchAllProgressive(queryOrTerms: string | string[], opts
   const sources = opts.sources || ALL_SOURCES
   const terms = Array.isArray(queryOrTerms) ? queryOrTerms : [queryOrTerms]
   const page = opts.page || 1
-  const timeoutMs = opts.timeoutMs || 9000
+  // Higher-latency connections (mobile data especially) need more headroom
+  // than a home broadband test — 9s was cutting off requests that would have
+  // otherwise succeeded, sometimes leaving the whole first batch empty.
+  const timeoutMs = opts.timeoutMs || 13000
   const concurrency = opts.concurrency || 12
 
   const extraJobs: Job[] = (opts.extraJobs || []).map((extra) => ({
