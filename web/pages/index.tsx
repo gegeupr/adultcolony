@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import Head from 'next/head'
 import api, { HEALTHY_SOURCES, TagJob, VideoItem } from '../lib/api'
 import VideoCard from '../components/VideoCard'
-import FeaturedPromo from '../components/FeaturedPromo'
+import FeaturedVideos from '../components/FeaturedVideos'
+import CamWidget from '../components/CamWidget'
 import LiveModels from '../components/LiveModels'
 import Pagination from '../components/Pagination'
 
@@ -167,8 +168,7 @@ export default function Home() {
       </Head>
 
       <main className="container">
-        <FeaturedPromo />
-        <LiveModels />
+        <FeaturedVideos />
 
         {loading && <div className="loading-label">Carregando...</div>}
 
@@ -179,7 +179,13 @@ export default function Home() {
         )}
 
         <Pagination page={uiPage} totalPages={totalPages} disabled={loading} onChange={goToPage} />
+
+        <CamWidget />
       </main>
+
+      <footer className="site-footer">
+        <LiveModels />
+      </footer>
     </div>
   )
 }

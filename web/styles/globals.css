@@ -47,16 +47,17 @@ button,input,select{font:inherit}
 
 .debug-output{white-space:pre-wrap;max-height:420px;overflow:auto;background:rgba(255,255,255,0.05);padding:18px;border-radius:18px;color:#eee}
 
-.promo-featured{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-bottom:28px;padding:20px;background:var(--panel);border-radius:24px}
-.promo-cam{flex:1 1 340px;max-width:550px;display:flex;justify-content:center}
-.promo-side{flex:1 1 260px;display:flex;flex-direction:column;gap:14px}
-.promo-card{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);text-decoration:none;color:#fff;transition:transform .18s ease}
+.promo-videos{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.promo-card{position:relative;flex:1 1 280px;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);text-decoration:none;color:#fff;transition:transform .18s ease}
 .promo-card:hover{transform:translateY(-2px)}
 .promo-video-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .promo-badge{position:absolute;top:10px;left:10px;background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;padding:5px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
 .promo-video-title{padding:12px 14px;font-size:.95rem;line-height:1.3}
 
-.live-models{margin-bottom:28px}
+.cam-widget-section{display:flex;justify-content:center;margin:32px 0;padding:20px;background:var(--panel);border-radius:24px}
+
+.site-footer{margin-top:40px;padding:32px 24px;border-top:1px solid rgba(255,255,255,0.05)}
+.live-models{max-width:1320px;margin:0 auto}
 .live-models-title{font-size:1.1rem;margin:0 0 12px;color:#fff}
 .live-models-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
 .live-model-card{flex:0 0 160px;position:relative;display:block;border-radius:14px;overflow:hidden;background:var(--card);text-decoration:none;color:#fff}
@@ -68,6 +69,6 @@ button,input,select{font:inherit}
   .container{padding:14px}
   .logo-img{height:40px}
   .grid-videos{gap:3px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-  .promo-featured{flex-direction:column;padding:14px}
   .pager-num{min-width:38px;padding:10px}
+  .site-footer{padding:20px 14px}
 }
