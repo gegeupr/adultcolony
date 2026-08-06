@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { trackEvent } from '../lib/gtag'
 
 interface LiveModel {
   uniqueModelId: string
@@ -34,6 +35,7 @@ export default function LiveModels() {
             target="_blank"
             rel="noopener noreferrer"
             className="live-model-card"
+            onClick={() => trackEvent('click_live_model', { model_name: m.displayName })}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={m.profilePictureUrl.size320x180} alt={m.displayName} className="live-model-thumb" />

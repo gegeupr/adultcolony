@@ -1,3 +1,5 @@
+import { trackEvent } from '../lib/gtag'
+
 // Faphouse blocks being framed on other sites (x-frame-options: SAMEORIGIN +
 // CSP frame-ancestors 'self'), so these can't autoplay inline — only a proper
 // embed code from Faphouse's affiliate program could do that. These link out
@@ -22,7 +24,14 @@ export default function FeaturedVideos() {
   return (
     <section className="promo-videos">
       {FEATURED_VIDEOS.map((v) => (
-        <a key={v.url} href={v.url} target="_blank" rel="noopener noreferrer" className="promo-card promo-video">
+        <a
+          key={v.url}
+          href={v.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="promo-card promo-video"
+          onClick={() => trackEvent('click_featured_video', { video_title: v.title })}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={v.thumb} alt={v.title} className="promo-video-thumb" />
           <span className="promo-badge">▶ Destaque</span>
