@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react'
 import Head from 'next/head'
 import api, { HEALTHY_SOURCES, TagJob, VideoItem } from '../lib/api'
 import VideoCard from '../components/VideoCard'
+import FeaturedPromo from '../components/FeaturedPromo'
+import LiveModels from '../components/LiveModels'
+import Pagination from '../components/Pagination'
 
 // Short (<=3 word) queries hit far more results per source than one long AND-style phrase,
 // since most tube search engines require every word in the query to match the title.
@@ -152,6 +155,11 @@ export default function Home() {
   const totalPages = Math.max(1, Math.ceil(pool.length / PER_PAGE))
   const pageItems = pool.slice((uiPage - 1) * PER_PAGE, uiPage * PER_PAGE)
 
+  function goToPage(p: number) {
+    setUiPage(p)
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <div className="page-shell">
       <Head>
@@ -159,6 +167,9 @@ export default function Home() {
       </Head>
 
       <main className="container">
+        <FeaturedPromo />
+        <LiveModels />
+
         {loading && <div className="loading-label">Carregando...</div>}
 
         <ResultList items={pageItems} error={error} />
@@ -167,15 +178,7 @@ export default function Home() {
           <p className="subtitle">Nenhum vídeo encontrado agora — tente novamente em alguns minutos.</p>
         )}
 
-        <div className="pager-row">
-          <button className="btn-ghost" disabled={loading || uiPage <= 1} onClick={() => setUiPage((p) => Math.max(1, p - 1))}>
-            Anterior
-          </button>
-          <span className="pager-label">Página {uiPage} de {totalPages}</span>
-          <button className="btn-ghost" disabled={loading || uiPage >= totalPages} onClick={() => setUiPage((p) => Math.min(totalPages, p + 1))}>
-            Próxima
-          </button>
-        </div>
+        <Pagination page={uiPage} totalPages={totalPages} disabled={loading} onChange={goToPage} />
       </main>
     </div>
   )
