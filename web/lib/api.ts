@@ -136,7 +136,7 @@ export async function searchAll(queryOrTerms: string | string[], opts: SearchOpt
   const page = opts.page || 1
   const perPage = opts.perPage || 20
   const timeoutMs = opts.timeoutMs || 9000
-  const concurrency = opts.concurrency || 12
+  const concurrency = opts.concurrency || 6
 
   const jobs: { source: string; url: string; gayConfirmed?: boolean; bodyConfirmed?: boolean }[] = []
   for (const s of sources) {
@@ -213,8 +213,13 @@ export async function searchAllProgressive(queryOrTerms: string | string[], opts
   // Higher-latency connections (mobile data especially) need more headroom
   // than a home broadband test — 9s was cutting off requests that would have
   // otherwise succeeded, sometimes leaving the whole first batch empty.
-  const timeoutMs = opts.timeoutMs || 13000
-  const concurrency = opts.concurrency || 12
+  const timeoutMs = opts.timeoutMs || 15000
+  // The backend now caps its own outbound fetches to the scraped sites at 6
+  // concurrent (see OUTBOUND_CONCURRENCY server-side) — sending more than that
+  // from here just makes requests queue behind each other on the server
+  // instead of failing outright, so matching it here avoids paying for
+  // connections that sit idle waiting their turn.
+  const concurrency = opts.concurrency || 6
 
   const extraJobs: Job[] = (opts.extraJobs || []).map((extra) => ({
     source: extra.source,

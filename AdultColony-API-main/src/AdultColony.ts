@@ -2,6 +2,7 @@ import pkg from "../package.json";
 import p, { IResponse } from "phin";
 import http from "http";
 import https from "https";
+import { outboundFetchLimiter } from "./utils/semaphore";
 
 // The cache used to be a plain Map with no expiry and no size cap: every
 // distinct URL ever fetched stayed in memory forever, and a "gay muscle"
@@ -94,14 +95,16 @@ class AdultColony {
         try {
           attempt++;
 
-          const response = await p({
-            url,
-            headers,
-            followRedirects: true,
-            timeout: 4000,
-            parse: "none",
-            core: { agent },
-          });
+          const response = await outboundFetchLimiter.run(() =>
+            p({
+              url,
+              headers,
+              followRedirects: true,
+              timeout: 4000,
+              parse: "none",
+              core: { agent },
+            })
+          );
 
           const duration = Date.now() - start;
           console.info(
