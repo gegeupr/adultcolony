@@ -95,12 +95,18 @@ class AdultColony {
         try {
           attempt++;
 
+          // 4000ms was tuned back when unlimited outbound concurrency made every
+          // fetch artificially slow. Now that outboundFetchLimiter caps real
+          // contention, the same sites (xhamster's category pages especially)
+          // still legitimately take 4-6s to respond even one-at-a-time — that
+          // was forcing a needless failed attempt + 300ms backoff before the
+          // retry succeeded, adding dead time to every cold-cache load.
           const response = await outboundFetchLimiter.run(() =>
             p({
               url,
               headers,
               followRedirects: true,
-              timeout: 4000,
+              timeout: 6500,
               parse: "none",
               core: { agent },
             })
