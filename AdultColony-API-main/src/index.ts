@@ -27,6 +27,26 @@ process.on("uncaughtException", (err) => {
   logger.error({ event: "uncaughtException", error: err.message, stack: err.stack });
 });
 
+// Railway's container hard-caps this process at a fixed memory limit (1GB on
+// the current plan) — a real incident showed RSS pinned at 100% with every
+// request (even a static file) taking ~19s, because the process was alive
+// but stuck thrashing garbage collection instead of crashing outright, so
+// Railway's restart-on-failure policy never kicked in to recover it. Exiting
+// deliberately before hitting the wall lets that policy actually do its job.
+const MEMORY_LIMIT_MB = Number(process.env.MEMORY_LIMIT_MB) || 1024;
+const MEMORY_RESTART_THRESHOLD = 0.9;
+setInterval(() => {
+  const rssMb = process.memoryUsage().rss / 1024 / 1024;
+  if (rssMb >= MEMORY_LIMIT_MB * MEMORY_RESTART_THRESHOLD) {
+    logger.error({
+      event: "memoryThresholdExceeded",
+      rssMb: Math.round(rssMb),
+      limitMb: MEMORY_LIMIT_MB,
+    });
+    process.exit(1);
+  }
+}, 30_000).unref();
+
 const app = express();
 const adultcolony = new AdultColony();
 const theme = new SwaggerTheme();

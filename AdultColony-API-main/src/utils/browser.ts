@@ -7,6 +7,17 @@ import puppeteer, { Browser } from "puppeteer";
 // API process. Reusing one browser instance and only opening/closing a page
 // per request avoids both the resource cost and the race.
 let browserPromise: Promise<Browser> | null = null;
+let pagesServedByCurrentBrowser = 0;
+
+// Chromium's own memory footprint creeps up over a long-running session even
+// when every page is closed correctly (its internal caches don't fully give
+// memory back to the OS) — on a 1GB-capped container running Node + Cheerio
+// alongside it, that creep was enough to push the whole process to 100%
+// memory and stall every request (not just missav's), confirmed via
+// `railway metrics` after a real production incident. Recycling the browser
+// after a bounded number of pages forces Chromium to actually release that
+// memory instead of accumulating it for the container's entire lifetime.
+const MAX_PAGES_PER_BROWSER = Number(process.env.BROWSER_RECYCLE_AFTER) || 20;
 
 async function launchBrowser(): Promise<Browser> {
   const browser = await puppeteer.launch({
@@ -29,6 +40,7 @@ async function launchBrowser(): Promise<Browser> {
 
 export async function getSharedBrowser(): Promise<Browser> {
   if (!browserPromise) {
+    pagesServedByCurrentBrowser = 0;
     browserPromise = launchBrowser();
   }
   try {
@@ -52,6 +64,17 @@ export async function withBrowserPage<T>(
     } catch {
       // Page may already be gone (browser crashed/restarted) — never let
       // cleanup failures surface as unhandled rejections.
+    }
+
+    pagesServedByCurrentBrowser++;
+    if (pagesServedByCurrentBrowser >= MAX_PAGES_PER_BROWSER) {
+      const toClose = browserPromise;
+      browserPromise = null;
+      toClose
+        ?.then((b) => b.close())
+        .catch(() => {
+          // Already dead — nothing to clean up.
+        });
     }
   }
 }
