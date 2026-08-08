@@ -26,7 +26,10 @@ export default function VideoPage() {
   if (data.error) return <pre style={{ padding: 24 }}>{JSON.stringify(data, null, 2)}</pre>
   // determine playable source or embed
   const streamUrl = data.streams?.[0]?.url || data.url || data.video
-  const embedUrl = (data.assets && data.assets.find((a: string) => a.includes('/embed/'))) || undefined
+  // xvideos' embed path is "/embedframe/", not "/embed/" — matching only the
+  // literal "/embed/" substring missed it and fell through to the poster-only
+  // branch even though a perfectly good embeddable URL was right there.
+  const embedUrl = (data.assets && data.assets.find((a: string) => /\/embed(frame)?\//.test(a))) || undefined
   const poster = data.image || data.thumbnail
 
   const isDirectVideo = (u?: string) => {
