@@ -51,8 +51,16 @@ const app = express();
 const adultcolony = new AdultColony();
 const theme = new SwaggerTheme();
 
-// Trust proxy (important for correct IP logging behind reverse proxies)
-app.set("trust proxy", 1);
+// `trust proxy: 1` only strips the single nearest hop's address off
+// X-Forwarded-For before picking "the client" — verified in production that
+// Railway's network puts more than one hop in front of the app, so req.ip
+// was resolving to one of Railway's own internal addresses (152.233.47.x)
+// instead of the real visitor, for every single request. That fed the wrong
+// clientIp into the AWEmpire promo-video API, which uses it for geo
+// filtering, so it rejected the request outright ("success":false) and the
+// promo video page showed only a title with no player. `true` trusts the
+// whole chain and takes the left-most (original client) address instead.
+app.set("trust proxy", true);
 
 // Serve favicon (make sure the file exists in public/)
 const faviconPath = path.join(__dirname, "..", "public", "favicon.ico");
