@@ -101,15 +101,27 @@ class AdultColony {
           // still legitimately take 4-6s to respond even one-at-a-time — that
           // was forcing a needless failed attempt + 300ms backoff before the
           // retry succeeded, adding dead time to every cold-cache load.
+          //
+          // phin's `timeout` only resets on socket activity, so a source that
+          // trickles bytes slowly (rather than going silent) never triggers
+          // it — seen in production hanging a single request for 64s despite
+          // this being set to 6500. That held an outboundFetchLimiter slot
+          // (and the memory/CPU behind it) the whole time, for nothing. This
+          // outer race is a hard wall-clock cap independent of activity.
           const response = await outboundFetchLimiter.run(() =>
-            p({
-              url,
-              headers,
-              followRedirects: true,
-              timeout: 6500,
-              parse: "none",
-              core: { agent },
-            })
+            Promise.race([
+              p({
+                url,
+                headers,
+                followRedirects: true,
+                timeout: 6500,
+                parse: "none",
+                core: { agent },
+              }),
+              new Promise<never>((_, reject) =>
+                setTimeout(() => reject(new Error("Hard timeout reached")), 7000)
+              ),
+            ])
           );
 
           const duration = Date.now() - start;
